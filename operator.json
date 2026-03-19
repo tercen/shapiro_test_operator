@@ -1,0 +1,127 @@
+{
+  "name": "shapiro_test_operator",
+  "description": "Tests whether data follows a normal distribution using the Shapiro-Wilk test. Also reports skewness and kurtosis. Operates per cell (row x column combination).",
+  "tags": [
+    "statistical testing",
+    "assumption checking",
+    "normality",
+    "descriptive statistics"
+  ],
+  "authors": ["tercen"],
+  "urls": ["https://github.com/tercen/shapiro_test_operator"],
+  "container": "ghcr.io/tercen/shapiro_test_operator:dev",
+  "properties": [
+    {
+      "kind": "DoubleProperty",
+      "name": "alpha",
+      "defaultValue": 0.05,
+      "description": "Significance level for normality decision (p > alpha means 'yes')."
+    }
+  ],
+  "operatorSpec": {
+    "kind": "OperatorSpec",
+    "ontologyUri": "https://tercen.com/_ontology/tercen",
+    "ontologyVersion": "1.0.0",
+    "inputSpecs": [
+      {
+        "kind": "CrosstabSpec",
+        "metaFactors": [
+          {
+            "kind": "MetaFactor",
+            "name": "Row",
+            "type": "",
+            "description": "Row stratification factor (e.g., variable name). Test is run per row x column cell.",
+            "ontologyMapping": "variable",
+            "crosstabMapping": "row",
+            "cardinality": "0..n",
+            "factors": []
+          },
+          {
+            "kind": "MetaFactor",
+            "name": "Column",
+            "type": "",
+            "description": "Column stratification factor (e.g., group). Test is run per row x column cell.",
+            "ontologyMapping": "observation",
+            "crosstabMapping": "column",
+            "cardinality": "0..n",
+            "factors": []
+          }
+        ],
+        "axis": [
+          {
+            "kind": "AxisSpec",
+            "metaFactors": [
+              {
+                "kind": "MetaFactor",
+                "name": "Measurement",
+                "type": "numeric",
+                "description": "Values to test for normality.",
+                "ontologyMapping": "measurement",
+                "crosstabMapping": "y",
+                "cardinality": "1",
+                "factors": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "outputSpecsV2": [
+      {
+        "kind": "OperatorJoinSpec",
+        "joinOperators": [
+          {
+            "kind": "JoinOperator",
+            "joinType": "left",
+            "leftPair": {
+              "kind": "ColumnPair",
+              "lColumns": ["Row", "Column"],
+              "rColumns": ["Row", "Column"]
+            },
+            "rightRelation": {
+              "kind": "TableRelation",
+              "attributes": [
+                {
+                  "kind": "Attribute",
+                  "name": "W",
+                  "type": "double",
+                  "description": "Shapiro-Wilk W statistic (closer to 1 = more normal)"
+                },
+                {
+                  "kind": "Attribute",
+                  "name": "p_value",
+                  "type": "double",
+                  "description": "P-value of the Shapiro-Wilk test"
+                },
+                {
+                  "kind": "Attribute",
+                  "name": "skewness",
+                  "type": "double",
+                  "description": "Sample skewness (Fisher's g1)"
+                },
+                {
+                  "kind": "Attribute",
+                  "name": "kurtosis",
+                  "type": "double",
+                  "description": "Sample excess kurtosis (Fisher's g2, 0 for normal)"
+                },
+                {
+                  "kind": "Attribute",
+                  "name": "is_normal",
+                  "type": "string",
+                  "description": "'yes' if p > alpha, 'no' otherwise"
+                },
+                {
+                  "kind": "Attribute",
+                  "name": "n",
+                  "type": "int32",
+                  "description": "Number of observations tested"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
